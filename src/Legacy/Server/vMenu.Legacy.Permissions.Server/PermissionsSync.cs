@@ -9,6 +9,8 @@ using vMenu.Enhanced.Players.Server;
 
 using vMenu.Legacy.Hosting;
 
+using vMenu.Enhanced.BrokenNatives.Server;
+
 namespace vMenu.Enhanced.Permissions.Server;
 
 // Handlers are registered imperatively rather than with [OnNetEvent] because attribute discovery
@@ -18,6 +20,11 @@ public static class PermissionsSync
     private const string RefreshCommand = "vmenu_refresh_permissions";
 
     private const string DroppedEvent = "playerDropped";
+
+    // A recheck costs a full permission walk, so one per player per second is plenty.
+    private const int RecheckCooldown = 1000;
+
+    private static readonly Dictionary<int, int> LastRecheck = [];
 
     // Call after ServerPermissions.Initialize.
     public static void RegisterEventHandlers()
@@ -34,7 +41,20 @@ public static class PermissionsSync
 
         Script.EventHandlers[DroppedEvent] += new Action<string, string?>(OnPlayerDropped);
 
+        Script.EventHandlers[PermissionEvents.Recheck] += new Action<Player>(OnRecheckRequested);
+
+        Script.EventHandlers[PermissionEvents.DutySet] += new Action<string, object, object, object>(([FromSource] string source, object serverId, object onDuty, object roles) =>
+        {
+            // Duty state must only ever come from another server resource, never from a client.
+            if (!Script.IsFromPlayer(source))
+            {
+                OnDutySet(Convert.ToInt32(serverId, CultureInfo.InvariantCulture), onDuty is true, roles as string);
+            }
+        });
+
         Commands.Register(RefreshCommand, true, OnRefreshCommand);
+
+        Commands.Register(PermissionsCheck.Command, true, PermissionsCheck.Run);
     }
 
     public static int RefreshAll()
@@ -119,6 +139,34 @@ public static class PermissionsSync
         }
     }
 
+    private static void OnRecheckRequested([FromSource] Player source)
+    {
+        var serverId = source.ServerId();
+        var now = NativeFixer.GetGameTimer();
+
+        if (LastRecheck.TryGetValue(serverId, out var at) && now - at < RecheckCooldown)
+        {
+            return;
+        }
+
+        LastRecheck[serverId] = now;
+
+        ServerPermissions.ResendIfChanged(serverId);
+    }
+
+    private static void OnDutySet(int serverId, bool onDuty, string? roles = null)
+    {
+        if (serverId <= 0 || !DutyGate.SetOnDuty(serverId, onDuty, roles))
+        {
+            return;
+        }
+
+        if (DutyGate.Enabled && ServerPermissions.IsReady)
+        {
+            ServerPermissions.ResendIfChanged(serverId);
+        }
+    }
+
     private static void OnPermissionsRequested([FromSource] Player source) =>
         ServerPermissions.SendPermissions(source);
 
@@ -134,6 +182,8 @@ public static class PermissionsSync
         if (source > 0)
         {
             ServerPermissions.ForgetSync(source);
+            DutyGate.Forget(source);
+            LastRecheck.Remove(source);
         }
     }
 }

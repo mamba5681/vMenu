@@ -59,6 +59,10 @@
     --vmenu-hud-track: rgba(255, 255, 255, 0.1);
     --vmenu-hud-chip: rgba(255, 255, 255, 0.07);
 
+    /* How far the minimap column (notifications, weather, location) sits above the minimap's top
+       edge. Raise it if a minimap frame or banner from another resource sits on top of the map. */
+    --vmenu-hud-lift: 3rem;
+
     --vmenu-good: rgba(126, 217, 137, 0.9);
     --vmenu-fair: rgba(233, 213, 118, 0.9);
     --vmenu-poor: rgba(233, 163, 98, 0.9);
@@ -176,14 +180,26 @@ html {
        starts and ends. These are the 16:9 defaults, for a message that arrives without an anchor. */
     position: fixed;
     left: 2%;
-    bottom: 20%;
+    bottom: calc(20% + var(--vmenu-hud-lift));
     width: 14%;
     min-width: 12rem;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.6rem;
     pointer-events: none;
     transition: bottom 0.3s ease;
+
+    /* Notifications draw over anything else on the HUD that they run into. */
+    z-index: 20;
+}
+
+/* Notifications always stack on top, then weather and location, then the minimap. */
+#hud-left > #toasts {
+    order: 1;
+}
+
+#hud-left > #hud-info {
+    order: 2;
 }
 
 #hud-info {

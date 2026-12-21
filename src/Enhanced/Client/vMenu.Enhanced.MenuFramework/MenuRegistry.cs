@@ -67,6 +67,9 @@ public static class MenuRegistry
 
         MenuController.AddMenu(mainMenu);
 
+        // Every open asks the server to check permissions again, so changes since the last sync show up.
+        mainMenu.OnMenuOpen += static _ => PermissionsSync.Recheck();
+
         _root = Track(new MenuHost(mainMenu, null, MenuGate.Always, title, subtitle, null, "MainMenu"));
 
         foreach (var definition in definitions)

@@ -76,13 +76,6 @@ public sealed class DisplaySettingsMenu : MenuDefinition
             OnChanged = changed => Speedometer.ShowHealth = changed.Checked,
         });
 
-        menu.Entries.Add(new CheckboxEntry(Loc.DisplaySettings.LocationDisplay)
-        {
-            Gate = DisplaySettingsPermissions.ShowLocation,
-            ReadState = () => UserDefaults.DisplayShowLocation.Value,
-            OnChanged = changed => LocationDisplay.SetShowLocation(changed.Checked),
-        });
-
         menu.Entries.Add(new CheckboxEntry(Loc.DisplaySettings.CoordinatesDisplay)
         {
             Gate = DisplaySettingsPermissions.ShowCoordinates,

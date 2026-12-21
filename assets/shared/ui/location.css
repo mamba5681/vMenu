@@ -37,6 +37,13 @@
     white-space: nowrap;
 }
 
+#location .street .postal {
+    flex: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--vmenu-location-accent);
+}
+
 #location .crossing {
     font-size: 0.72rem;
     color: var(--vmenu-hud-muted);

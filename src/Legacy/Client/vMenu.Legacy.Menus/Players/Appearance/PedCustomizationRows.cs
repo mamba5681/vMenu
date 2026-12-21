@@ -8,6 +8,7 @@ using MenuAPI;
 using vMenu.Enhanced.MenuFramework;
 using vMenu.Enhanced.Localization;
 using vMenu.Enhanced.Logging;
+using vMenu.Enhanced.Permissions;
 
 using vMenu.Enhanced.Menus.Players.Appearance.Torso;
 
@@ -83,8 +84,16 @@ public static class PedCustomizationRows
                 rows.Add(FitTorsoRow());
             }
 
+            // Head and hair only for players allowed to change who the character is, not just what they wear.
+            var identity = ClientPermissions.IsAllowed(PlayerAppearancePermissions.Identity);
+
             foreach (var slot in components ?? PedComponentSlots.All)
             {
+                if (!identity && !PedComponentSlots.IsClothing(slot))
+                {
+                    continue;
+                }
+
                 if (scope.DrawableCount(ped, slot) > 0)
                 {
                     var row = ComponentRow(scope, slot, fitTorso, redrawTorso);

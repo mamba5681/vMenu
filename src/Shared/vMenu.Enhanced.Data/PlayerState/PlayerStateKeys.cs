@@ -22,4 +22,11 @@ public static class PlayerStateKeys
     public const string MoveSpeed = "vMenu:moveSpeed";
 
     public const string SwimSpeed = "vMenu:swimSpeed";
+
+    // Written by the server from the duty script's state. The name is kept plain so other resources can
+    // read Player(id).state.isLeoOnDuty without knowing about vMenu.
+    public const string LeoOnDuty = "isLeoOnDuty";
+
+    // Written by the server: the player's wanted stars, 0 to 5.
+    public const string Wanted = "vMenu:wanted";
 }

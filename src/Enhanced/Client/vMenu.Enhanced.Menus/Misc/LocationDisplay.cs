@@ -46,8 +46,9 @@ public static class LocationDisplay
 
     private static string _paintedAnchor = string.Empty;
 
-    public static bool ShowLocation =>
-        UserDefaults.DisplayShowLocation.Value && ClientPermissions.IsAllowed(DisplaySettingsPermissions.ShowLocation);
+    // Always on for everyone: the location card is part of the server HUD, not a player preference,
+    // so it has no menu toggle, no saved setting and no permission.
+    public static bool ShowLocation => true;
 
     public static bool ShowCoordinates =>
         UserDefaults.DisplayShowCoordinates.Value && ClientPermissions.IsAllowed(DisplaySettingsPermissions.ShowCoordinates);
@@ -91,13 +92,6 @@ public static class LocationDisplay
         {
             FlushAnchor();
         }
-    }
-
-    public static void SetShowLocation(bool show)
-    {
-        UserDefaults.DisplayShowLocation.Value = show;
-
-        Reevaluate();
     }
 
     public static void SetShowCoordinates(bool show)

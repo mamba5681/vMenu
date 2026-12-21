@@ -50,6 +50,8 @@ public static class LocationDisplay
 
     private static string _paintedAnchor = string.Empty;
 
+    // Off by default: sarp_hud already shows the street and postal. Players with the ShowLocation permission
+    // (management and up in permissions.cfg) can turn it on under Display Settings.
     public static bool ShowLocation =>
         UserDefaults.DisplayShowLocation.Value && ClientPermissions.IsAllowed(DisplaySettingsPermissions.ShowLocation);
 

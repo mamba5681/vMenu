@@ -14,6 +14,11 @@ public static class PermissionsSync
 
     private const int RequestRetryDelay = 1000;
 
+    // Opening and closing the menu quickly should not flood the server.
+    private const int RecheckCooldown = 2000;
+
+    private static int _lastRecheck = int.MinValue;
+
     // Call before building menus.
     public static void RegisterEventHandlers()
     {
@@ -39,6 +44,27 @@ public static class PermissionsSync
         }
 
         Log.Error($"[Permissions] No permissions received after {MaxRequestAttempts} attempts. Everything stays locked.");
+    }
+
+    // Asks the server to look again, for example when the menu opens, so a role or duty change made
+    // since the last sync shows up. The server only answers when something actually changed.
+    public static void Recheck()
+    {
+        if (!ClientPermissions.HasReceivedPermissions)
+        {
+            return;
+        }
+
+        var now = Native.GetGameTimer();
+
+        if (_lastRecheck != int.MinValue && now - _lastRecheck < RecheckCooldown)
+        {
+            return;
+        }
+
+        _lastRecheck = now;
+
+        API.EmitServer(PermissionEvents.Recheck);
     }
 
     private static void OnPermissionsReceived(

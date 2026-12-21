@@ -222,5 +222,64 @@ public static partial class Loc
         public const string VisorGogglesInVehicle = "playerappearance.visor.goggles.invehicle";
 
         #endregion
+
+        #region Saved outfits
+
+        [English(
+            "Saved Outfits",
+            "Your own outfits, saved on this computer. Wearing one only changes clothes and props, never your face, hair or tattoos.")]
+        public const string SavedOutfits = "playerappearance.outfits";
+
+        [English("Your Saved Outfits")]
+        public const string SavedOutfitsSubtitle = "playerappearance.outfits.subtitle";
+
+        [English(
+            "Save Current Outfit",
+            "Saves the clothes and props you have on now under a name of your choice.")]
+        public const string SaveOutfit = "playerappearance.outfits.save";
+
+        [English("Outfit name")]
+        public const string OutfitNamePrompt = "playerappearance.outfits.prompt";
+
+        [English("~g~Saved outfit ~y~{name}~s~.")]
+        public const string OutfitSaved = "playerappearance.outfits.saved";
+
+        [English("~r~You already have an outfit called ~y~{name}~s~.")]
+        public const string OutfitNameTaken = "playerappearance.outfits.taken";
+
+        [English("~r~Could not save ~y~{name}~s~.")]
+        public const string OutfitSaveFailed = "playerappearance.outfits.failed";
+
+        [English("No Saved Outfits", "Put something on and use Save Current Outfit.")]
+        public const string NoOutfits = "playerappearance.outfits.none";
+
+        [English("Wear, replace or delete ~y~{name}~s~.")]
+        public const string OutfitRowDescription = "playerappearance.outfits.row.desc";
+
+        [English("Wear Outfit", "Puts these clothes and props on. Your face, hair and tattoos stay as they are.")]
+        public const string OutfitWear = "playerappearance.outfits.wear";
+
+        [English("~g~Now wearing ~y~{name}~s~.")]
+        public const string OutfitWorn = "playerappearance.outfits.worn";
+
+        [English("~r~~y~{name}~s~ was saved on a different ped, so it would not fit this one.")]
+        public const string OutfitWrongModel = "playerappearance.outfits.wrongmodel";
+
+        [English("Replace With Current Outfit", "Overwrites this outfit with what you have on now.")]
+        public const string OutfitReplace = "playerappearance.outfits.replace";
+
+        [English("~r~Overwrite ~y~{name}~s~ with what you have on now? Press enter again to confirm.")]
+        public const string OutfitReplaceConfirm = "playerappearance.outfits.replace.confirm";
+
+        [English("~r~Delete Outfit", "Removes this outfit from your saved outfits.")]
+        public const string OutfitDelete = "playerappearance.outfits.delete";
+
+        [English("~r~Delete ~y~{name}~s~? Press enter again to confirm.")]
+        public const string OutfitDeleteConfirm = "playerappearance.outfits.delete.confirm";
+
+        [English("~g~Deleted ~y~{name}~s~.")]
+        public const string OutfitDeleted = "playerappearance.outfits.deleted";
+
+        #endregion
     }
 }
