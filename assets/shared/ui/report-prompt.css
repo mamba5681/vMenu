@@ -1,0 +1,121 @@
+/*
+   The 911 prompt after an assault. A small card on the right edge that never takes focus or input, so a
+   fight that is still going on carries on; the player answers with a key (Y to call, Backspace to ignore,
+   both rebindable under Settings > Key Bindings > FiveM).
+*/
+#report-prompts {
+    position: fixed;
+    right: 1.2rem;
+    top: 58%;
+    width: 15.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    pointer-events: none;
+    z-index: 40;
+}
+
+.report-prompt {
+    --tone: var(--vmenu-error);
+    --tone-soft: var(--vmenu-error-soft);
+    position: relative;
+    padding: 0.55rem 0.7rem 0.65rem 0.75rem;
+    background: var(--vmenu-panel-bg);
+    border-left: 0.2rem solid var(--tone);
+    border-radius: var(--vmenu-panel-radius);
+    box-shadow: var(--vmenu-panel-shadow);
+    font-family: var(--vmenu-font);
+    color: var(--vmenu-text);
+    overflow: hidden;
+    animation: report-in 180ms ease-out;
+}
+
+.report-prompt.leaving {
+    animation: report-out 160ms ease-in forwards;
+}
+
+.report-prompt .heading {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--tone);
+}
+
+.report-prompt .heading .dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--tone);
+    box-shadow: 0 0 0 0 var(--tone);
+    animation: report-pulse 1.4s ease-out infinite;
+}
+
+.report-prompt .text {
+    margin-top: 0.25rem;
+    font-size: 0.7rem;
+    line-height: 1.3;
+    color: var(--vmenu-text-muted);
+}
+
+.report-prompt .keys {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
+.report-prompt .key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.report-prompt .key kbd {
+    min-width: 1.1rem;
+    padding: 0.05rem 0.3rem;
+    border-radius: 0.2rem;
+    border: 1px solid var(--vmenu-panel-edge);
+    background: var(--vmenu-button-hover);
+    font-family: var(--vmenu-font);
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.report-prompt .key.call kbd {
+    background: var(--tone);
+    border-color: var(--tone);
+    color: #ffffff;
+}
+
+.report-prompt .key.ignore {
+    color: var(--vmenu-text-muted);
+}
+
+.report-prompt .progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 0.125rem;
+    width: 100%;
+    background: var(--tone);
+    transform-origin: left center;
+}
+
+@keyframes report-in {
+    from { opacity: 0; transform: translateX(1rem); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes report-out {
+    to { opacity: 0; transform: translateX(1rem); }
+}
+
+@keyframes report-pulse {
+    0% { box-shadow: 0 0 0 0 var(--tone-soft); }
+    100% { box-shadow: 0 0 0 0.45rem transparent; }
+}

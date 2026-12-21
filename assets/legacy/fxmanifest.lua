@@ -26,10 +26,22 @@ files {
 client_script 'client/vMenu.Legacy.Core.net.dll'
 client_script 'client/struct_natives.lua'
 
+-- Nearest postal for the location display, from the nearest-postal resource when it runs.
+client_script 'client/postal.lua'
+
+-- exports['<this resource>']:Notify(message, style, duration) for other resources.
+client_script 'client/notify.lua'
+
 node_version '22'
+
+-- The wanted system's ND_Core and oxmysql bridge is Lua.
+lua54 'yes'
 
 -- Server assembly.
 server_scripts {
     'server/net_bridge.js',
+    'server/wanted_aop.lua',
+    'server/wanted_bridge.lua',
+    'server/death_bridge.lua',
     'server/vMenu.Legacy.Core.Server.net.dll',
 }

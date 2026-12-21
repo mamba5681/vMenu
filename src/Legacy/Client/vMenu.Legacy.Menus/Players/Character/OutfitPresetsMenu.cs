@@ -224,9 +224,8 @@ internal static class OutfitPresetsMenu
             return;
         }
 
-        PedAppearanceWriter.Apply(ped, preset);
-
-        Restore(ped, preset);
+        // Clothes and props only, so a preset never changes the face, hair or tattoos the player came in with.
+        PedAppearanceWriter.ApplyClothing(ped, preset);
     }
 
     #endregion
@@ -339,14 +338,12 @@ internal static class OutfitPresetsMenu
     {
         var ped = API.PlayerPedId();
 
-        PedAppearanceWriter.Apply(ped, outfit.Outfit);
+        PedAppearanceWriter.ApplyClothing(ped, outfit.Outfit);
 
         if (outfit.Outfit.ComponentAt(PedComponentSlots.Torso) is null)
         {
             TorsoFit.FitWornOutfit(ped);
         }
-
-        Restore(ped, outfit.Outfit);
     }
 
     #endregion
@@ -447,19 +444,6 @@ internal static class OutfitPresetsMenu
     }
 
     #endregion
-
-    private static void Restore(int ped, PedOutfit outfit)
-    {
-        if (MpCharacterState.Style is { } style)
-        {
-            FreemodeWriter.ApplyHair(ped, style, outfit.ComponentAt(PedComponentSlots.Hair) is null);
-        }
-
-        if (MpCharacterState.Worn is { } core)
-        {
-            FreemodeWriter.ApplyDecorations(ped, core.Tattoos, MpCharacterState.Style);
-        }
-    }
 
     private static bool Male() => PedSpawning.IsFreemodeMale(NativeFixer.GetEntityModel(API.PlayerPedId()));
 

@@ -31,10 +31,10 @@
             return;
         }
 
-        // Flush with the minimap's own edges, so the two read as one column.
+        // Flush with the minimap's own edges, so the two read as one column, lifted clear of its top.
         boxEl.style.left = `${(anchor.left * 100).toFixed(3)}%`;
         boxEl.style.width = `${(anchor.width * 100).toFixed(3)}%`;
-        boxEl.style.bottom = `calc(${(anchor.bottom * 100).toFixed(3)}% + 0.5rem)`;
+        boxEl.style.bottom = `calc(${(anchor.bottom * 100).toFixed(3)}% + var(--vmenu-hud-lift, 3rem))`;
     }
 
     window.addEventListener("message", event => {

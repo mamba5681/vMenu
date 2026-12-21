@@ -36,6 +36,9 @@ public static class PedComponentSlots
     public static readonly int[] Clothing =
         [Mask, Torso, Legs, Bags, Shoes, Neck, Undershirt, Armour, Decals, Tops];
 
+    // Slots a player may change freely. Head and hair are part of who the character is, not what they wear.
+    public static bool IsClothing(int slot) => slot != Head && slot != Hair;
+
     // What the menu calls this slot.
     public static string NameKey(int slot) => slot switch
     {

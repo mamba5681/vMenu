@@ -54,6 +54,7 @@ public class CoreServer : IScript
         ServerConfig.Initialize();
 
         ServerPermissions.SourceStaffOnly(() => ServerConfig.Value(Admin.StaffOnly));
+        DutyGate.SourceRoles(() => ServerConfig.Value(Duty.Roles));
 
         // Linux TLS bridge
         NetBridge.Initialize();
@@ -90,7 +91,7 @@ public class CoreServer : IScript
         WeaponComponentCatalog.Load();
 
         PermissionsSync.RegisterEventHandlers();
-        ServerConfig.AddEventListenerFor([Admin.StaffOnly], () => PermissionsSync.RefreshAll());
+        ServerConfig.AddEventListenerFor([Admin.StaffOnly, Duty.Roles], () => PermissionsSync.RefreshAll());
         PedCategories.RegisterEventHandlers();
         WeaponCatalog.RegisterEventHandlers();
         WalkingStyles.RegisterEventHandlers();
@@ -109,6 +110,7 @@ public class CoreServer : IScript
         BullyActions.Register();
         CutsceneActions.Register();
         StaffAlertActions.Register();
+        WantedSystem.Register();
         PrivateMessageCopies.Register();
         AdminActions.Register();
         AnnouncementSchedule.Register();

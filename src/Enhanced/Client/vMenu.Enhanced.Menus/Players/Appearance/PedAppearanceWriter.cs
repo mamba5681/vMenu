@@ -42,6 +42,28 @@ public static class PedAppearanceWriter
         }
     }
 
+    // Clothes and props only. The head and hair slots are never written and no reset native is called,
+    // so head blend, face features, overlays, hair, hair colour and tattoos stay exactly as they are.
+    // Used for every outfit a player can wear, so an outfit can never change who the character is.
+    // A clothing slot the outfit says nothing about keeps what is worn there now.
+    public static void ApplyClothing(int ped, PedOutfit outfit)
+    {
+        Native.ClearAllPedProps(ped, false);
+
+        foreach (var component in outfit.Components)
+        {
+            if (PedComponentSlots.IsClothing(component.Slot))
+            {
+                ApplyComponent(ped, component);
+            }
+        }
+
+        foreach (var prop in outfit.Props)
+        {
+            ApplyProp(ped, prop);
+        }
+    }
+
     // Checked against the live counts rather than clamped into range. A drawable this model does not
     // have is a piece the player is missing, and quietly dressing them in a different one would hide
     // that from both the player and the diff.

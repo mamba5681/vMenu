@@ -7,6 +7,7 @@ using vMenu.Enhanced.MenuFramework;
 using vMenu.Enhanced.Localization;
 using vMenu.Enhanced.Menus.Players;
 using vMenu.Enhanced.Menus.Players.Appearance;
+using vMenu.Enhanced.Menus.Players.Saved;
 
 using PlayerAppearancePermissions = vMenu.Enhanced.Data.Permissions.Menus.PlayerAppearance;
 
@@ -72,9 +73,20 @@ public sealed class PlayerAppearanceMenu : MenuDefinition
             Build = BuildCollectionList,
         });
 
+        // Clothes only, nothing that changes who the character is. Wearing one goes through
+        // PedAppearanceWriter.ApplyClothing.
+        menu.Entries.Add(new SubmenuEntry(Loc.PlayerAppearance.SavedOutfits)
+        {
+            MenuSubtitle = MenuText.Key(Loc.PlayerAppearance.SavedOutfitsSubtitle),
+            Gate = PlayerAppearancePermissions.SavedOutfits,
+            Build = SavedOutfitRows.Build,
+        });
+
+        // Random and Reset rewrite every slot, the head and hair ones included, so they sit behind the
+        // identity permission along with the head and hair rows.
         menu.Entries.Add(new ButtonEntry(Loc.PlayerAppearance.Random)
         {
-            Gate = PlayerAppearancePermissions.Customize,
+            Gate = PlayerAppearancePermissions.Identity,
             OnSelected = _ => Randomise(),
         });
 
@@ -93,7 +105,7 @@ public sealed class PlayerAppearanceMenu : MenuDefinition
         menu.Entries.Add(new ConfirmButtonEntry(Loc.PlayerAppearance.Reset)
         {
             ConfirmationDescription = MenuText.Key(Loc.PlayerAppearance.ResetConfirm),
-            Gate = PlayerAppearancePermissions.Customize,
+            Gate = PlayerAppearancePermissions.Identity,
             OnConfirmed = _ => Reset(),
         });
 

@@ -37,6 +37,11 @@ public static class PedHeadFit
 
     private static int? _hair;
 
+    // The hair the player had on before a hat or mask forced a different one, put back when it comes off.
+    // Needed for characters vMenu did not build (ND_Characters and the like), which have no saved style to
+    // restore from: without it a hat that forces a bald cut would leave them bald for good.
+    private static (int Drawable, int Texture, int Palette)? _ownHair;
+
     private static bool _recheck = true;
 
     public static void Initialize() =>
@@ -49,6 +54,7 @@ public static class PedHeadFit
         _hat = int.MinValue;
         _shrunk = false;
         _hair = null;
+        _ownHair = null;
         _recheck = true;
     }
 
@@ -91,6 +97,11 @@ public static class PedHeadFit
 
         if (wanted is { } drawable)
         {
+            _ownHair ??= (
+                API.GetPedDrawableVariation(ped, PedComponentSlots.Hair),
+                Math.Max(0, API.GetPedTextureVariation(ped, PedComponentSlots.Hair)),
+                Math.Max(0, API.GetPedPaletteVariation(ped, PedComponentSlots.Hair)));
+
             API.SetPedComponentVariation(ped, PedComponentSlots.Hair, drawable, 0, 0);
 
             Log.Debug($"[Character] Hair forced to {drawable}.");
@@ -102,6 +113,12 @@ public static class PedHeadFit
         {
             FreemodeWriter.ApplyHair(ped, style);
         }
+        else if (_ownHair is { } own)
+        {
+            API.SetPedComponentVariation(ped, PedComponentSlots.Hair, own.Drawable, own.Texture, own.Palette);
+        }
+
+        _ownHair = null;
 
         Log.Debug("[Character] Hair restored.");
     }
