@@ -20,10 +20,13 @@ namespace vMenu.Enhanced.Actions.Server.Handlers;
 // death_bridge.lua keeps ND_Core's "dead" metadata in step, and puts a character who logged off dead back down.
 public static class DeathSystem
 {
-    // Senior Moderator and up in permissions.cfg, and only while on staff duty (see StaffRole).
+    // Senior Moderator and up in permissions.cfg, and only while on staff duty (see StaffRole)...
     public const string RevivePermission = "vMenu.Enhanced.Death.AdminRevive";
 
     public const string RespawnPermission = "vMenu.Enhanced.Death.AdminRespawn";
+
+    // ...except for whoever has this (management and up), who may use them at any time.
+    public const string AnytimePermission = "vMenu.Enhanced.Death.Anytime";
 
     // The duty role mamba_duty_sync sends for the Staff Team ("staff,mod").
     private const string StaffRole = "staff";
@@ -119,7 +122,8 @@ public static class DeathSystem
         Log.Info($"[Death] {source.Name} ({serverId}) {(respawn ? "respawned at a hospital" : "revived")}.");
     }
 
-    // /adrev [id] and /adres [id], for staff with the permission who are on staff duty. No id means yourself. Works on a living player too (a heal, or a trip to hospital).
+    // /adrev [id] and /adres [id], for staff with the permission who are on staff duty (management and up: any time).
+    // No id means yourself. Works on a living player too (a heal, or a trip to hospital).
     private static void OnStaffCommand(int source, string raw, bool respawn)
     {
         var command = respawn ? RespawnCommand : ReviveCommand;
@@ -130,7 +134,9 @@ public static class DeathSystem
             return;
         }
 
-        if (source != 0 && !DutyGate.IsOnDutyAs(source, StaffRole))
+        if (source != 0
+            && !DutyGate.IsOnDutyAs(source, StaffRole)
+            && !ServerPermissions.IsPlayerAllowed(Targets.Id(source), AnytimePermission))
         {
             Reply(source, $"You must be on staff duty to use /{command} (/duty staff).");
             return;
