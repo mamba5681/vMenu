@@ -14,9 +14,6 @@ public static class ServerPermissions
 {
     private static readonly Dictionary<int, int> SyncedAt = [];
 
-    // What each player was last sent, so a recheck on menu open only resends when something changed.
-    private static readonly Dictionary<int, string> LastSent = [];
-
     private static Func<bool> _staffOnly = static () => false;
 
     public static bool IsReady { get; private set; }
@@ -31,35 +28,7 @@ public static class ServerPermissions
     public static bool SyncedWithin(int serverId, int milliseconds) =>
         !SyncedAt.TryGetValue(serverId, out var at) || Native.GetGameTimer() - at < milliseconds;
 
-    public static void ForgetSync(int serverId)
-    {
-        SyncedAt.Remove(serverId);
-        LastSent.Remove(serverId);
-    }
-
-    // Resends only if the player's permissions differ from what they were last sent. Returns true when sent.
-    public static bool ResendIfChanged(int handle)
-    {
-        if (!IsReady)
-        {
-            return false;
-        }
-
-        var source = handle.ToString(CultureInfo.InvariantCulture);
-
-        if (LastSent.TryGetValue(handle, out var last)
-            && string.Equals(last, Signature(GetGrantedPermissions(source), HasAce(source, Global.Staff)), StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        SendPermissions(handle);
-
-        return true;
-    }
-
-    private static string Signature(string[] granted, bool staff) =>
-        (staff ? "1\n" : "0\n") + string.Join("\n", granted);
+    public static void ForgetSync(int serverId) => SyncedAt.Remove(serverId);
 
     // Call once, first, from the server entry point.
     public static void Initialize()
@@ -92,8 +61,6 @@ public static class ServerPermissions
 
     private static bool HasAce(string source, string permission)
     {
-        string[]? dutyGroups = null;
-
         if (string.IsNullOrEmpty(source) || !Native.DoesPlayerExist(source))
         {
             return false;
@@ -102,13 +69,6 @@ public static class ServerPermissions
         foreach (var ace in PermissionRegistry.GetAncestorChain(permission))
         {
             if (Native.IsPlayerAceAllowed(source, ace))
-            {
-                return true;
-            }
-
-            dutyGroups ??= DutyGate.ActiveGroups(source);
-
-            if (DutyGate.AnyAllows(dutyGroups, ace))
             {
                 return true;
             }
@@ -151,9 +111,8 @@ public static class ServerPermissions
         }
 
         var probed = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-        var dutyGroups = DutyGate.ActiveGroups(source);
 
-        if (IsGranted(source, Global.Everything, probed, dutyGroups))
+        if (IsGranted(source, Global.Everything, probed))
         {
             return [Global.Everything];
         }
@@ -162,7 +121,7 @@ public static class ServerPermissions
 
         foreach (var root in PermissionRegistry.Roots)
         {
-            Collect(source, root, granted, probed, dutyGroups);
+            Collect(source, root, granted, probed);
         }
 
         return [.. granted];
@@ -205,7 +164,6 @@ public static class ServerPermissions
         }
 
         SyncedAt[handle] = Native.GetGameTimer();
-        LastSent[handle] = Signature(granted, HasAce(source, Global.Staff));
 
         Log.Debug($"[Permissions] Sent {granted.Length} permission(s) to {Native.GetPlayerName(source)}: {string.Join(", ", granted)}");
     }
@@ -227,9 +185,9 @@ public static class ServerPermissions
     private static void PublishStaffFlag(int handle, string source) =>
         ServerStateBags.SetPlayer(handle, PlayerStateKeys.Staff, HasAce(source, Global.Staff));
 
-    private static void Collect(string source, PermissionNode node, List<string> granted, Dictionary<string, bool> probed, string[] dutyGroups)
+    private static void Collect(string source, PermissionNode node, List<string> granted, Dictionary<string, bool> probed)
     {
-        if (IsGranted(source, node.Name, probed, dutyGroups))
+        if (IsGranted(source, node.Name, probed))
         {
             granted.Add(node.Name);
             return;
@@ -237,14 +195,14 @@ public static class ServerPermissions
 
         foreach (var child in node.StructuralChildren)
         {
-            Collect(source, child, granted, probed, dutyGroups);
+            Collect(source, child, granted, probed);
         }
     }
 
     // Tests the whole chain, not just this node, because a cross-tree parent may itself be held only
     // through its own container, which the walk has not descended into. Ancestors already found denied
     // cost nothing to re-test, being in probed.
-    private static bool IsGranted(string source, string permission, Dictionary<string, bool> probed, string[] dutyGroups)
+    private static bool IsGranted(string source, string permission, Dictionary<string, bool> probed)
     {
         foreach (var ace in PermissionRegistry.GetAncestorChain(permission))
         {
@@ -258,7 +216,7 @@ public static class ServerPermissions
                 continue;
             }
 
-            var allowed = Native.IsPlayerAceAllowed(source, ace) || DutyGate.AnyAllows(dutyGroups, ace);
+            var allowed = Native.IsPlayerAceAllowed(source, ace);
             probed[ace] = allowed;
 
             if (allowed)

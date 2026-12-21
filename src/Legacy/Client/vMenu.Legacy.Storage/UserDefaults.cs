@@ -72,7 +72,7 @@ public static class UserDefaults
         new("displaySpeedometerPosition") { Default = 0 };
 
     public static BoolDefault DisplayShowLocation { get; } =
-        new("displayShowLocation") { Default = false };
+        new("displayShowLocation") { Default = true };
 
     public static BoolDefault DisplayShowCoordinates { get; } =
         new("displayShowCoordinates") { Default = false };

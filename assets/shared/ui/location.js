@@ -4,10 +4,6 @@
     const locationEl = document.getElementById("location");
     const coordinatesEl = document.getElementById("coordinates");
 
-    // Filled by client/postal.lua from the nearest-postal resource; empty when it is not running.
-    let postal = "";
-    let lastLocation = null;
-
     function element(tag, className, text) {
         const created = document.createElement(tag);
 
@@ -30,10 +26,6 @@
         }
 
         street.appendChild(element("span", "name", String(data.street ?? "")));
-
-        if (postal) {
-            street.appendChild(element("span", "postal", `(${postal})`));
-        }
         locationEl.appendChild(street);
 
         if (data.crossing) {
@@ -87,16 +79,6 @@
             return;
         }
 
-        if (data.type === "postal") {
-            postal = typeof data.code === "string" ? data.code.trim() : "";
-
-            if (lastLocation && locationEl.classList.contains("shown")) {
-                renderLocation(lastLocation);
-            }
-
-            return;
-        }
-
         if (data.type === "location") {
             if (!data.visible) {
                 locationEl.classList.remove("shown");
@@ -105,7 +87,6 @@
                 return;
             }
 
-            lastLocation = data;
             renderLocation(data);
             locationEl.classList.add("shown");
 

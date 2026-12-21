@@ -78,7 +78,6 @@ public class CoreServer : BaseScript
         ServerConfig.Initialize();
 
         ServerPermissions.SourceStaffOnly(() => ServerConfig.Value(Admin.StaffOnly));
-        DutyGate.SourceRoles(() => ServerConfig.Value(Duty.Roles));
 
         NetBridge.Initialize();
 
@@ -114,7 +113,7 @@ public class CoreServer : BaseScript
         WeaponComponentCatalog.Load();
 
         PermissionsSync.RegisterEventHandlers();
-        ServerConfig.AddEventListenerFor([Admin.StaffOnly, Duty.Roles], () => PermissionsSync.RefreshAll());
+        ServerConfig.AddEventListenerFor([Admin.StaffOnly], () => PermissionsSync.RefreshAll());
         PedCategories.RegisterEventHandlers();
         WeaponCatalog.RegisterEventHandlers();
         WalkingStyles.RegisterEventHandlers();
@@ -133,8 +132,6 @@ public class CoreServer : BaseScript
         BullyActions.Register();
         CutsceneActions.Register();
         StaffAlertActions.Register();
-        WantedSystem.Register();
-        DeathSystem.Register();
         PrivateMessageCopies.Register();
         AdminActions.Register();
         AnnouncementSchedule.Register();
