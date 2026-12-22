@@ -1358,9 +1358,9 @@ public static class WantedSystem
     // /clearwanted [id]: the console, staff, or an on-duty officer. No id means yourself.
     private static void OnClearCommand(int source, string raw)
     {
-        if (!MayManage(source))
+        if (WhyNotChangeStars(source) is { } refusal)
         {
-            Reply(source, "You must be on duty as police, or staff, to clear a wanted level.");
+            Reply(source, refusal);
             return;
         }
 
@@ -1439,9 +1439,9 @@ public static class WantedSystem
     // /setwanted <id> <stars>: the console or staff, for testing and for admin scenes.
     private static void OnSetCommand(int source, string raw)
     {
-        if (source != 0 && !ServerPermissions.IsPlayerAllowed(Targets.Id(source), Global.Staff))
+        if (WhyNotChangeStars(source) is { } refusal)
         {
-            Reply(source, "Only staff can set a wanted level.");
+            Reply(source, refusal);
             return;
         }
 
@@ -1498,6 +1498,36 @@ public static class WantedSystem
         var target = args.Length > 1 && int.TryParse(args[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : source;
 
         return target > 0 && API.DoesPlayerExist(Targets.Id(target)) ? target : null;
+    }
+
+    // /setwanted and /clearwanted: Senior Administrator and up (SetWantedPermission in permissions.cfg), and only on staff
+    // duty unless they also hold AnytimePermission (management and up). The console always may. Null means allowed.
+    public const string SetWantedPermission = "vMenu.Enhanced.Wanted.SetWanted";
+
+    public const string AnytimePermission = "vMenu.Enhanced.Wanted.Anytime";
+
+    private const string StaffRole = "staff";
+
+    private static string? WhyNotChangeStars(int source)
+    {
+        if (source == 0)
+        {
+            return null;
+        }
+
+        var id = Targets.Id(source);
+
+        if (!ServerPermissions.IsPlayerAllowed(id, SetWantedPermission))
+        {
+            return "Only Senior Administrators and up can set or clear a wanted level.";
+        }
+
+        if (!DutyGate.IsOnDutyAs(source, StaffRole) && !ServerPermissions.IsPlayerAllowed(id, AnytimePermission))
+        {
+            return "You must be on staff duty to set or clear a wanted level (/duty staff).";
+        }
+
+        return null;
     }
 
     private static bool MayManage(int source) =>
