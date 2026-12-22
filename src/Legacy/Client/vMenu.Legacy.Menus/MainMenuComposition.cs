@@ -5,23 +5,21 @@ using vMenu.Enhanced.Plugins;
 namespace vMenu.Enhanced.Menus;
 
 
+// San Andreas Roleplay: Staff Alerts (EasyAdmin is used instead), Prop Spawner and Cutscenes are left out, and
+// Filmmaker sits inside Pictures & Recording (management and up only).
 public static class MainMenuComposition
 {
     public static IReadOnlyList<MenuDefinition> Definitions =>
     [
-        new StaffAlertsMenu(),
         new AdminMenu(),
         new OnlinePlayersMenu(),
         new PlayerMenu(),
         new VehiclesMenu(),
         new WorldMenu(),
         new TeleportMenu(),
-        new PropSpawnerMenu(),
-        new FilmmakerMenu(),
         new RecordingMenu(),
         new DisplaySettingsMenu(),
         new MiscSettingsMenu(),
-        new CutscenesMenu(),
         new BullyMenu(),
         new DeveloperFeaturesMenu(),
         new PluginsMenu(),

@@ -13,6 +13,10 @@ namespace vMenu.Enhanced.Menus;
     Permission = PlayerOptionsPermissions.Intoxication)]
 public sealed class IntoxicationMenu : MenuDefinition
 {
+    // Everyone sees On and the type. The effect options below only show with IntoxicationFull (management and up);
+    // without it the effects are fixed at full (see PlayerIntoxication).
+    private static readonly MenuGate FullControl = MenuGate.Permission(PlayerOptionsPermissions.IntoxicationFull);
+
     protected override void Build(MenuBuilder menu)
     {
         menu.Entries.Add(new CheckboxEntry(Loc.PlayerOptions.IntoxicationEnabled)
@@ -37,6 +41,8 @@ public sealed class IntoxicationMenu : MenuDefinition
 
         menu.Entries.Add(new CheckboxEntry(Loc.PlayerOptions.IntoxicationScreen)
         {
+            Gate = FullControl,
+            Behaviour = GateBehaviour.Hide,
             ReadState = () => PlayerIntoxication.ScreenEffects,
             ReadEnabled = () => PlayerIntoxication.Enabled,
             OnChangedAsync = async changed =>
@@ -49,6 +55,8 @@ public sealed class IntoxicationMenu : MenuDefinition
 
         menu.Entries.Add(new ListEntry(Loc.PlayerOptions.IntoxicationStrength, Strengths())
         {
+            Gate = FullControl,
+            Behaviour = GateBehaviour.Hide,
             ReadSelectedIndex = () => PlayerIntoxication.Strength - 1,
             ReadEnabled = () => PlayerIntoxication.Enabled && PlayerIntoxication.ScreenEffects,
             OnIndexChanged = changed => _ = PlayerIntoxication.SetStrengthAsync(changed.NewIndex + 1),
@@ -56,6 +64,8 @@ public sealed class IntoxicationMenu : MenuDefinition
 
         menu.Entries.Add(new CheckboxEntry(Loc.PlayerOptions.IntoxicationWalk)
         {
+            Gate = FullControl,
+            Behaviour = GateBehaviour.Hide,
             ReadState = () => PlayerIntoxication.WalkingStyle,
             ReadEnabled = () => PlayerIntoxication.Enabled,
             OnChangedAsync = changed => PlayerIntoxication.SetWalkingStyleAsync(changed.Checked),
@@ -63,6 +73,8 @@ public sealed class IntoxicationMenu : MenuDefinition
 
         menu.Entries.Add(new CheckboxEntry(Loc.PlayerOptions.IntoxicationNoSprint)
         {
+            Gate = FullControl,
+            Behaviour = GateBehaviour.Hide,
             ReadState = () => PlayerIntoxication.PreventSprint,
             ReadEnabled = () => PlayerIntoxication.Enabled,
             OnChangedAsync = changed => PlayerIntoxication.SetPreventSprintAsync(changed.Checked),
@@ -70,6 +82,8 @@ public sealed class IntoxicationMenu : MenuDefinition
 
         menu.Entries.Add(new CheckboxEntry(Loc.PlayerOptions.IntoxicationDriving)
         {
+            Gate = FullControl,
+            Behaviour = GateBehaviour.Hide,
             ReadState = () => PlayerIntoxication.Driving,
             ReadEnabled = () => PlayerIntoxication.Enabled,
             OnChangedAsync = changed => PlayerIntoxication.SetDrivingAsync(changed.Checked),

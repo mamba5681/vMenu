@@ -125,21 +125,7 @@ public sealed class PlayerOptionsMenu : MenuDefinition
 
         menu.Entries.Add(SubmenuEntry.For(new IntoxicationMenu()));
 
-        menu.Entries.Add(new SeparatorEntry(Loc.PlayerOptions.GroupWanted));
-
-        menu.Entries.Add(new CheckboxEntry(Loc.PlayerOptions.NeverWanted)
-        {
-            Gate = PlayerOptionsPermissions.NeverWanted,
-            ReadState = () => PlayerNeverWanted.Toggle.Enabled,
-            OnChanged = changed => PlayerNeverWanted.Toggle.SetEnabled(changed.Checked),
-        });
-
-        menu.Entries.Add(new ListEntry(Loc.PlayerOptions.SetWanted, WantedLevels())
-        {
-            Gate = PlayerOptionsPermissions.SetWanted,
-            ReadSelectedIndex = PlayerActions.WantedLevel,
-            OnSelected = selected => PlayerActions.SetWantedLevel(selected.SelectedIndex),
-        });
+        // No wanted level options: stars come only from the player driven wanted system (staff: /setwanted).
 
         menu.Entries.Add(new SeparatorEntry(Loc.PlayerOptions.GroupHealth));
 
@@ -224,20 +210,6 @@ public sealed class PlayerOptionsMenu : MenuDefinition
             Gate = PlayerOptionsPermissions.Scenarios,
             OnSelected = _ => PlayerScenarios.ForceStop(),
         });
-    }
-
-    private static MenuText[] WantedLevels()
-    {
-        var options = new MenuText[6];
-
-        options[0] = MenuText.Key(Loc.PlayerOptions.WantedNone);
-
-        for (var stars = 1; stars < options.Length; stars++)
-        {
-            options[stars] = MenuText.Literal(stars.ToString());
-        }
-
-        return options;
     }
 
     private static MenuText[] ArmorTiers()

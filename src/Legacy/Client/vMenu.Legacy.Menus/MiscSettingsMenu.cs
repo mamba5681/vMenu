@@ -40,12 +40,7 @@ public sealed class MiscSettingsMenu : MenuDefinition
             OnChanged = changed => FingerPointing.SetEnabled(changed.Checked),
         });
 
-        menu.Entries.Add(new ButtonEntry(Loc.MiscSettings.AlertStaff)
-        {
-            Gate = MenuGate.Setting(StaffAlertSettings.Enabled),
-            Behaviour = GateBehaviour.Hide,
-            OnSelectedAsync = _ => StaffAlerts.RaiseAsync(),
-        });
+        // No "Alert Staff" button: San Andreas Roleplay uses EasyAdmin for reports.
 
         menu.Entries.Add(SubmenuEntry.For(new DataTransferMenu()));
     }

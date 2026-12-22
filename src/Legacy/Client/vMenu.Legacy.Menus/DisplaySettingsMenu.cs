@@ -76,13 +76,6 @@ public sealed class DisplaySettingsMenu : MenuDefinition
             OnChanged = changed => Speedometer.ShowHealth = changed.Checked,
         });
 
-        menu.Entries.Add(new CheckboxEntry(Loc.DisplaySettings.LocationDisplay)
-        {
-            Gate = DisplaySettingsPermissions.ShowLocation,
-            ReadState = () => UserDefaults.DisplayShowLocation.Value,
-            OnChanged = changed => LocationDisplay.SetShowLocation(changed.Checked),
-        });
-
         menu.Entries.Add(new CheckboxEntry(Loc.DisplaySettings.CoordinatesDisplay)
         {
             Gate = DisplaySettingsPermissions.ShowCoordinates,
@@ -90,50 +83,7 @@ public sealed class DisplaySettingsMenu : MenuDefinition
             OnChanged = changed => LocationDisplay.SetShowCoordinates(changed.Checked),
         });
 
-        menu.Entries.Add(new CheckboxEntry(Loc.DisplaySettings.Forecast)
-        {
-            Gate = WeatherForecast.Allowed,
-            ReadState = () => UserDefaults.DisplayWeatherForecast.Value,
-            OnChanged = changed =>
-            {
-                WeatherForecast.SetEnabled(changed.Checked);
-
-                // The style row's gate reads this, and a gate is only re-read on a refresh.
-                MenuRegistry.Refresh(changed.Menu);
-            },
-        });
-
-        menu.Entries.Add(new ListEntry(
-            Loc.DisplaySettings.ForecastStyle,
-            [
-                MenuText.Key(Loc.DisplaySettings.ForecastStyleFull),
-                MenuText.Key(Loc.DisplaySettings.ForecastStyleCompact),
-            ])
-        {
-            LockedDescription = MenuText.Key(Loc.DisplaySettings.ForecastStyleLocked),
-            Gate = WeatherForecast.Allowed & MenuGate.When(() => UserDefaults.DisplayWeatherForecast.Value),
-            ReadSelectedIndex = () => WeatherForecast.Style,
-            OnIndexChanged = changed => WeatherForecast.SetStyle(changed.NewIndex),
-        });
-
-        menu.Entries.Add(new ListEntry(
-            Loc.DisplaySettings.TemperatureUnit,
-            [
-                MenuText.Key(Loc.DisplaySettings.TemperatureUnitCelsius),
-                MenuText.Key(Loc.DisplaySettings.TemperatureUnitFahrenheit),
-            ])
-        {
-            LockedDescription = MenuText.Key(Loc.DisplaySettings.TemperatureUnitLocked),
-            Gate = WeatherForecast.Allowed & MenuGate.When(() => UserDefaults.DisplayWeatherForecast.Value),
-            ReadSelectedIndex = () => WeatherTemperature.Unit,
-            OnIndexChanged = changed => WeatherForecast.SetTemperatureUnit(changed.NewIndex),
-        });
-
-        menu.Entries.Add(new CheckboxEntry(Loc.DisplaySettings.ShowTime)
-        {
-            ReadState = () => UserDefaults.DisplayShowTime.Value,
-            OnChanged = changed => WeatherForecast.SetClockEnabled(changed.Checked),
-        });
+        // No location card, weather forecast or clock: sarp_hud shows these (San Andreas Roleplay).
 
         menu.Entries.Add(new ListEntry(
             Loc.DisplaySettings.MinimapAction,

@@ -44,15 +44,19 @@ public static class PlayerIntoxication
 
     public static bool Drugged => UserDefaults.PlayerIntoxicationDrugged.Value;
 
-    public static bool ScreenEffects => UserDefaults.PlayerIntoxicationScreen.Value;
+    // With IntoxicationFull (management and up, through PlayerOptions.All) every effect is the player's choice. Everyone
+    // else gets them all, at full strength: they can only turn intoxication on and pick drunk or drugged.
+    public static bool FullControl => ClientPermissions.IsAllowed(PlayerOptionsPermissions.IntoxicationFull);
 
-    public static int Strength => Math.Clamp(UserDefaults.PlayerIntoxicationStrength.Value, 1, StrengthLevels);
+    public static bool ScreenEffects => !FullControl || UserDefaults.PlayerIntoxicationScreen.Value;
 
-    public static bool WalkingStyle => UserDefaults.PlayerIntoxicationWalk.Value;
+    public static int Strength => FullControl ? Math.Clamp(UserDefaults.PlayerIntoxicationStrength.Value, 1, StrengthLevels) : StrengthLevels;
 
-    public static bool PreventSprint => UserDefaults.PlayerIntoxicationNoSprint.Value;
+    public static bool WalkingStyle => !FullControl || UserDefaults.PlayerIntoxicationWalk.Value;
 
-    public static bool Driving => UserDefaults.PlayerIntoxicationDriving.Value;
+    public static bool PreventSprint => !FullControl || UserDefaults.PlayerIntoxicationNoSprint.Value;
+
+    public static bool Driving => !FullControl || UserDefaults.PlayerIntoxicationDriving.Value;
 
     public static bool HoldsWalk => Enabled && WalkingStyle;
 
@@ -155,7 +159,8 @@ public static class PlayerIntoxication
         _watchTick?.Reevaluate();
     }
 
-    private static void OnPermissionsChanged() => _ = SyncAsync();
+    // Full control can come or go with a permission change, which changes the effects, so the ticks are re-checked too.
+    private static void OnPermissionsChanged() => _ = RefreshAsync();
 
     // A new or revived ped comes without the drunk walk and the drunk voice.
     private static void OnNewPed()

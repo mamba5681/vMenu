@@ -49,12 +49,10 @@ public static class WeatherForecast
         MenuGate.Setting(WeatherOptionsSettings.Enabled)
         & MenuGate.Permission(DisplaySettingsPermissions.Forecast);
 
-    public static bool Enabled =>
-        UserDefaults.DisplayWeatherForecast.Value
-        && ClientConfig.Value(WeatherOptionsSettings.Enabled)
-        && ClientPermissions.IsAllowed(DisplaySettingsPermissions.Forecast);
+    // Off for everyone (San Andreas Roleplay): the forecast and clock sit on top of sarp_hud, which shows its own.
+    public static bool Enabled => false;
 
-    public static bool ClockEnabled => !StaffOnlyMode.Active && UserDefaults.DisplayShowTime.Value;
+    public static bool ClockEnabled => false;
 
     public static bool ClockOnlyShown => ClockEnabled && !Enabled;
 
@@ -107,7 +105,7 @@ public static class WeatherForecast
 
     public static void Cycle()
     {
-        if (!Allowed.Evaluate() || !Hud.CanDraw)
+        if (!Enabled || !Allowed.Evaluate() || !Hud.CanDraw)
         {
             return;
         }

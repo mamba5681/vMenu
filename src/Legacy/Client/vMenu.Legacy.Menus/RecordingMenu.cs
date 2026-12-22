@@ -3,6 +3,7 @@ using CitizenFX.Core.Native;
 
 using vMenu.Enhanced.MenuFramework;
 using vMenu.Enhanced.Localization;
+using vMenu.Enhanced.Menus.Filmmaking;
 
 using vMenu.Legacy.Hosting;
 
@@ -97,6 +98,19 @@ public sealed class RecordingMenu : MenuDefinition
                 API.NetworkEndTutorialSession();
                 Notifications.Info(MenuText.Key(Loc.RecordingMenu.LeftRockstarEditor), EditorNoticeMs);
             },
+        });
+
+        // San Andreas Roleplay: Filmmaker (freecam) lives here instead of on the main menu, and is hidden from anyone
+        // without its permission (management and up), because the freecam can be used to fly around like noclip.
+        var filmmaker = new FilmmakerMenu();
+
+        menu.Entries.Add(new SubmenuEntry
+        {
+            Text = filmmaker.LinkText,
+            Description = filmmaker.LinkDescription,
+            Label = filmmaker.LinkLabel,
+            Behaviour = GateBehaviour.Hide,
+            Definition = filmmaker,
         });
     }
 

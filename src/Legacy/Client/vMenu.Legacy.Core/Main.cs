@@ -233,7 +233,7 @@ public sealed class Main : BaseScript
 
         PlayerPushEvents.Initialize();
         AdminPushEvents.Initialize();
-        StaffAlertsFeature.Initialize();
+        // Staff Alerts are not started: San Andreas Roleplay uses EasyAdmin for reports.
         BullyReceiver.Initialize();
         CutscenePlayer.Initialize();
 

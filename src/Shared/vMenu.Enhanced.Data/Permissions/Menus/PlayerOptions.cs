@@ -38,6 +38,10 @@ public static class PlayerOptions
 
     public const string Intoxication = "vMenu.Enhanced.Menus.PlayerOptions.Intoxication";
 
+    // (Legacy) Choose every intoxication effect yourself. Without it the menu only turns intoxication on and picks drunk or
+    // drugged, and the effects are fixed at full: 100% screen effects, drunk walk, no sprinting and drunk driving.
+    public const string IntoxicationFull = "vMenu.Enhanced.Menus.PlayerOptions.IntoxicationFull";
+
     public const string NeverWanted = "vMenu.Enhanced.Menus.PlayerOptions.NeverWanted";
 
     public const string SetWanted = "vMenu.Enhanced.Menus.PlayerOptions.SetWanted";

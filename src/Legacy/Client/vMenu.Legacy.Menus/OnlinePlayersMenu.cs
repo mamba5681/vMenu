@@ -342,12 +342,6 @@ public sealed class OnlinePlayersMenu : MenuDefinition
             OnSelectedAsync = _ => SummonIntoVehicleAsync(),
         });
 
-        actions.Entries.Add(new ListEntry(Loc.OnlinePlayers.SetWantedLevel, WantedLevels())
-        {
-            Gate = OnlinePlayersPermissions.SetWantedLevel,
-            OnSelectedAsync = selected => SetWantedLevelAsync(selected.SelectedIndex),
-        });
-
         actions.Entries.Add(new ButtonEntry(Loc.OnlinePlayers.Kill)
         {
             Gate = OnlinePlayersPermissions.Kill,
